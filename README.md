@@ -13,14 +13,17 @@ required of any package listed at the
 Please submit a [pull request](https://egghead.io/series/how-to-contribute-to-an-open-source-project-on-github)
 against this repository, adding the new package into the file
 [registry.toml](./registry.toml)
-in alphabetical order. It is recommended that you explicitly list each version using the 
+in alphabetical order. Versioned entries must provide exactly one of the
 [`tag`](https://docs.github.com/en/free-pro-team@latest/desktop/contributing-and-collaborating-using-github-desktop/managing-tags)
-keyword, otherwise the tip of the default branch will be used. An example:
+or `branch` keywords. If neither is provided for `latest`, the tip of the
+default branch is used. A branch reference is useful when a project publishes
+development versions before creating a release tag. Examples:
 
 ```toml
 [datetime]
 "1.7.0" = {git="https://github.com/wavebitscientific/datetime-fortran", tag="v1.7.0"}
 "latest" = {git="https://github.com/wavebitscientific/datetime-fortran"}
+"2.0.0-dev" = {git="https://github.com/wavebitscientific/datetime-fortran", branch="develop"}
 ```
 ## Test your edits
 

@@ -85,23 +85,28 @@ def main():
                 check_registry_entry(pkg_name,pkg_version,pkg_info)
 
                 # We can skip versioned packages if already in index.json
-                #  and git tags match
+                # and the explicit git reference still matches.
+                reference_key = (
+                    "tag" if "tag" in pkg_info
+                    else "branch" if "branch" in pkg_info
+                    else None
+                )
                 if (f"{pkg_name}" in index["packages"]
                     and f"{pkg_version}" in index["packages"][pkg_name]
                     and "git-tag" in index["packages"][pkg_name][pkg_version]
-                    and "tag" in registry[pkg_name][pkg_version]
+                    and reference_key is not None
                     and index["packages"][pkg_name][pkg_version]["git-tag"] ==
-                        registry[pkg_name][pkg_version]["tag"]):
+                        pkg_info[reference_key]):
 
                     print("        Package version already indexed and up-to-date, skipping.")
                     n_skip += 1
                     continue
                 
                 # Fetch fpm.toml for package version
-                if "tag" in pkg_info:
+                if reference_key is not None:
                     fpm_toml = fetch_fpm_toml(api_context,
-                                              pkg_info["git"],pkg_info["tag"])
-                    ref = pkg_info['tag']
+                                              pkg_info["git"],pkg_info[reference_key])
+                    ref = pkg_info[reference_key]
                 else:
                     fpm_toml = fetch_fpm_toml(api_context,pkg_info["git"])
                     ref = None

@@ -14,15 +14,22 @@ def check_registry_entry(name,version,entry,dump=True):
             raise Exception(f"registry.toml: missing required key "
                           + f"'{key}' for package '{name}-{version}'")
     
-    # Exactly one reference (tag/commit) is required for versioned entries
-    if version != "latest" and sum(k in entry for k in ["tag"]) != 1:
+    # Exactly one explicit reference (tag or branch) is required for versioned entries.
+    reference_keys = ["tag", "branch"]
+    reference_count = sum(k in entry for k in reference_keys)
+    if version != "latest" and reference_count != 1:
         raise Exception(f"registry.toml: versioned package '{name}-{version}'"
-                         + f" does not have a git reference (tag/commit)")
+                         + f" must specify exactly one git reference (tag/branch)")
+    if version == "latest" and reference_count > 1:
+        raise Exception(f"registry.toml: package '{name}-{version}'"
+                         + f" must not specify both tag and branch")
 
     if dump:
         print("        git:", entry["git"])
         if "tag" in entry:
-                print("        tag:", entry["tag"])
+            print("        tag:", entry["tag"])
+        if "branch" in entry:
+            print("        branch:", entry["branch"])
     
 
 def check_fpm_toml(contents):
